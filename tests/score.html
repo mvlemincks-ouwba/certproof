@@ -1,48 +1,448 @@
 <!doctype html>
 <html lang="fr">
-<head><meta charset="utf-8"><title>certproof — test de substance</title>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>certproof — vérifiez la substance d'une certification</title>
 <style>
-  body{font:14px/1.5 system-ui,Arial;max-width:760px;margin:2rem auto;padding:0 1rem;color:#111}
-  h1{font-size:1.4rem}h2{font-size:1rem;margin-top:1.5rem}
-  textarea{width:100%;height:240px;font:12px/1.4 ui-monospace,Menlo,monospace}
-  button{margin-top:.6rem;padding:.5rem 1rem;font-size:1rem;cursor:pointer}
-  .grade{font-size:3rem;font-weight:700;margin:.3rem 0}
-  pre{background:#0d1117;color:#e6edf3;padding:1rem;overflow:auto;border-radius:8px}
-  .ok{color:#1a7f37}.bad{color:#cf222e}
-  select,input{font:inherit;padding:.3rem}
-</style></head>
+  :root{
+    --bg:#0b0f14; --panel:#11161d; --panel-2:#161c24; --border:#242c37;
+    --border-strong:#31404f; --text:#e8eef5; --muted:#93a1b0; --muted-2:#6b7987;
+    --accent:#4aa8ff; --accent-ink:#0a1622;
+    --green:#3fd07f; --green-bg:#123322; --green-bd:#1f6b45;
+    --orange:#f0b429; --orange-bg:#332810; --orange-bd:#7a5f16;
+    --red:#ff6a5e; --red-bg:#361816; --red-bd:#7a2f2a;
+    --radius:14px; --radius-sm:9px;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 30px rgba(0,0,0,.35);
+    --font:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:
+      radial-gradient(1100px 500px at 80% -10%, rgba(74,168,255,.10), transparent 60%),
+      radial-gradient(900px 500px at -10% 0%, rgba(63,208,127,.07), transparent 55%),
+      var(--bg);
+    color:var(--text); font:15px/1.6 var(--font);
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:920px; margin:0 auto; padding:0 20px 80px}
+  a{color:var(--accent); text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* ---------- Hero ---------- */
+  header.hero{padding:44px 0 26px}
+  .brand{display:flex; align-items:center; gap:13px}
+  .logo{
+    width:44px; height:44px; border-radius:12px; flex:0 0 auto;
+    display:grid; place-items:center;
+    background:linear-gradient(155deg,#1d2a3a,#0e1620);
+    border:1px solid var(--border-strong);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .logo svg{width:26px; height:26px; display:block}
+  .brand h1{font-size:1.55rem; letter-spacing:-.02em; margin:0; font-weight:700}
+  .brand h1 .dot{color:var(--accent)}
+  .tagline{font-size:1.18rem; line-height:1.4; margin:20px 0 0; max-width:44ch; color:var(--text); font-weight:600; letter-spacing:-.01em}
+  .tagline b{color:var(--accent); font-weight:700}
+  .sub{margin:12px 0 0; color:var(--muted); max-width:60ch}
+  .pills{display:flex; flex-wrap:wrap; gap:8px; margin-top:20px}
+  .pill{
+    display:inline-flex; align-items:center; gap:7px;
+    font-size:.8rem; font-weight:600; letter-spacing:.01em;
+    padding:6px 11px; border-radius:999px;
+    background:var(--panel); border:1px solid var(--border); color:var(--muted);
+  }
+  .pill svg{width:14px; height:14px; opacity:.9}
+  .pill.ok{color:var(--green)} .pill.accent{color:var(--accent)}
+
+  /* ---------- Card ---------- */
+  .card{
+    background:linear-gradient(180deg,var(--panel),var(--panel-2));
+    border:1px solid var(--border); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:22px; margin-top:22px;
+  }
+  .card h2{
+    font-size:.78rem; text-transform:uppercase; letter-spacing:.09em;
+    color:var(--muted-2); margin:0 0 14px; font-weight:700;
+    display:flex; align-items:center; gap:9px;
+  }
+  .card h2 .num{
+    width:20px; height:20px; border-radius:6px; display:grid; place-items:center;
+    background:var(--panel-2); border:1px solid var(--border-strong);
+    color:var(--accent); font-size:.72rem;
+  }
+
+  .row{display:flex; flex-wrap:wrap; gap:16px; align-items:flex-end}
+  .field{flex:1 1 220px; min-width:0}
+  label.lbl{display:block; font-size:.82rem; color:var(--muted); margin-bottom:7px; font-weight:600}
+  select, input, textarea{
+    width:100%; color:var(--text); background:var(--bg);
+    border:1px solid var(--border-strong); border-radius:var(--radius-sm);
+    padding:10px 12px; font:inherit; transition:border-color .15s, box-shadow .15s;
+  }
+  select:focus, input:focus, textarea:focus, button:focus-visible{
+    outline:none; border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(74,168,255,.22);
+  }
+  select{appearance:none; background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-position:calc(100% - 18px) 55%, calc(100% - 13px) 55%; background-size:5px 5px,5px 5px; background-repeat:no-repeat; padding-right:36px; cursor:pointer}
+  textarea{height:230px; font:13px/1.55 var(--mono); resize:vertical; white-space:pre}
+
+  .example-bar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:11px}
+  .example-bar .hint{font-size:.8rem; color:var(--muted-2); margin-left:auto}
+  button{cursor:pointer; font:inherit; font-weight:600; border-radius:var(--radius-sm); border:1px solid var(--border-strong); background:var(--panel-2); color:var(--text); padding:8px 14px; transition:background .15s,border-color .15s,transform .05s}
+  button:hover{background:#1c242e; border-color:var(--border-strong)}
+  button:active{transform:translateY(1px)}
+  .btn-ghost{background:transparent}
+  .btn-ghost.real{border-color:var(--green-bd); color:var(--green)}
+  .btn-ghost.real:hover{background:var(--green-bg)}
+  .btn-ghost.bs{border-color:var(--red-bd); color:var(--red)}
+  .btn-ghost.bs:hover{background:var(--red-bg)}
+  .btn-primary{
+    background:linear-gradient(180deg,#5cb0ff,#2f8de6); color:var(--accent-ink);
+    border-color:#2f8de6; font-weight:700; padding:12px 26px; font-size:1rem;
+    box-shadow:0 6px 18px rgba(47,141,230,.28);
+  }
+  .btn-primary:hover{background:linear-gradient(180deg,#6fb9ff,#3b97ec)}
+  .btn-primary[disabled]{opacity:.6; cursor:progress; box-shadow:none}
+  .actions{display:flex; align-items:center; gap:14px; margin-top:16px; flex-wrap:wrap}
+  .actions .note{font-size:.8rem; color:var(--muted-2); max-width:42ch}
+
+  /* ---------- Result ---------- */
+  #out{margin-top:26px}
+  .msg{padding:13px 15px; border-radius:var(--radius-sm); border:1px solid var(--red-bd); background:var(--red-bg); color:#ffd7d2}
+  .result{animation:fade .25s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
+
+  .verdict{display:flex; gap:22px; align-items:center; flex-wrap:wrap}
+  .grade{
+    --gc:var(--muted); width:112px; height:112px; flex:0 0 auto; border-radius:22px;
+    display:grid; place-items:center; font-size:4.2rem; font-weight:800; line-height:1;
+    color:var(--gc); border:2px solid var(--gc);
+    background:radial-gradient(120px 120px at 50% 30%, color-mix(in srgb,var(--gc) 16%, transparent), transparent 70%), var(--panel-2);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .grade.g-green{--gc:var(--green)} .grade.g-orange{--gc:var(--orange)} .grade.g-red{--gc:var(--red)}
+  .verdict-meta{flex:1 1 260px; min-width:0}
+  .verdict-meta .company{font-size:1.15rem; font-weight:700; letter-spacing:-.01em}
+  .verdict-meta .fw{color:var(--muted); font-size:.9rem; margin-top:2px}
+  .badges{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+  .badge{display:inline-flex; align-items:center; gap:7px; font-size:.82rem; font-weight:600; padding:6px 11px; border-radius:999px; border:1px solid var(--border-strong); background:var(--panel-2); color:var(--text)}
+  .badge .k{color:var(--muted-2); font-weight:600}
+  .badge.score{border-color:var(--border-strong)}
+  .scoremeter{height:7px; border-radius:99px; background:var(--bg); border:1px solid var(--border); margin-top:16px; overflow:hidden}
+  .scoremeter > i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,var(--red),var(--orange) 55%,var(--green)); transition:width .5s ease}
+
+  .domains{margin-top:6px}
+  .dom{border:1px solid var(--border); border-radius:var(--radius-sm); margin-top:11px; overflow:hidden; background:var(--panel-2)}
+  .dom-head{display:flex; align-items:center; gap:12px; padding:12px 14px}
+  .dom-code{font:12px/1 var(--mono); font-weight:700; color:var(--text); background:var(--bg); border:1px solid var(--border-strong); padding:5px 8px; border-radius:6px; flex:0 0 auto}
+  .dom-name{font-weight:600; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .dom-tags{margin-left:auto; display:flex; align-items:center; gap:8px; flex:0 0 auto}
+  .tag{font-size:.72rem; font-weight:700; letter-spacing:.03em; text-transform:uppercase; padding:4px 8px; border-radius:6px; border:1px solid transparent}
+  .tag.crit{color:var(--orange); border-color:var(--orange-bd); background:var(--orange-bg)}
+  .tag.absent{color:var(--red); border-color:var(--red-bd); background:var(--red-bg)}
+  .tag.ok{color:var(--green); border-color:var(--green-bd); background:var(--green-bg)}
+  .tag.warn{color:var(--orange); border-color:var(--orange-bd); background:var(--orange-bg)}
+  .dom-score{font:13px/1 var(--mono); color:var(--muted); flex:0 0 auto; width:52px; text-align:right}
+  .dom-body{border-top:1px solid var(--border); padding:6px 14px 12px}
+  .finding{display:flex; gap:10px; align-items:flex-start; padding:7px 0; font-size:.9rem; color:var(--muted); border-bottom:1px solid rgba(255,255,255,.03)}
+  .finding:last-child{border-bottom:none}
+  .finding .sev{flex:0 0 auto; width:9px; height:9px; border-radius:50%; margin-top:7px}
+  .finding.absent .sev{background:var(--red)} .finding.absent{color:#ffcbc6}
+  .finding.warn .sev{background:var(--orange)}
+  .dom.is-absent{border-color:var(--red-bd)}
+  .dom.is-ok .dom-head{opacity:.92}
+
+  .neutral{margin-top:20px; font-size:.82rem; color:var(--muted-2); border-left:2px solid var(--border-strong); padding:2px 0 2px 12px}
+  footer{margin-top:40px; padding-top:20px; border-top:1px solid var(--border); color:var(--muted-2); font-size:.82rem; display:flex; flex-wrap:wrap; gap:6px 16px; align-items:center}
+
+  /* skeleton while loading */
+  .loading{display:flex; align-items:center; gap:12px; color:var(--muted); font-size:.92rem}
+  .spin{width:18px; height:18px; border:2px solid var(--border-strong); border-top-color:var(--accent); border-radius:50%; animation:sp .7s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  @media (max-width:560px){
+    .brand h1{font-size:1.35rem} .tagline{font-size:1.05rem}
+    .grade{width:92px; height:92px; font-size:3.4rem}
+    .card{padding:18px}
+    .verdict{gap:16px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none !important; transition:none !important}}
+</style>
+</head>
 <body>
-<h1>certproof — vérification de substance d'une certification</h1>
-<p>Colle un JSON de preuves (entreprise B). Le moteur note A–F + liste les problèmes.
-   L'IA/LLM n'émet jamais la note : elle évalue domaine par domaine, la lettre est calculée.</p>
+<div class="wrap">
 
-<label>Framework :
-  <select id="fw"><option>ISO27001</option><option>SOC2</option><option>HDS</option></select>
-</label>
-<h2>Preuves (JSON : {"A.5.1":"...", "A.5.8":"...", ...})</h2>
-<textarea id="evidence">{
-  "A.5.1": "Politique approuvée par la direction 2025-01-10, révisée annuellement, RSSI responsable.",
-  "A.5.8": "Registre des risques ISO 31000, traitement validé par le comité en 2025-02.",
-  "A.5.15": "MFA obligatoire, RBAC, revue d'accès trimestrielle."
-}</textarea>
-<button onclick="score()">Évaluer</button>
+  <!-- ============ HERO ============ -->
+  <header class="hero">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2.5 4 5.6v5.2c0 4.7 3.2 8.4 8 10.7 4.8-2.3 8-6 8-10.7V5.6L12 2.5Z"
+                stroke="#4aa8ff" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="m8.6 12.2 2.3 2.4 4.5-4.9" stroke="#3fd07f" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <h1>certproof<span class="dot">.</span></h1>
+    </div>
 
-<div id="out"></div>
+    <p class="tagline">Vérifiez la <b>substance</b> d'une certification — pas le papier.</p>
+    <p class="sub">Une entreprise brandit un ISO&nbsp;27001, un SOC&nbsp;2, un HDS&nbsp;? certproof note
+       les preuves réelles derrière le label et démasque les certificats « bullshit » générés sans contrôles opérés.</p>
+
+    <div class="pills">
+      <span class="pill accent" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l7 3v5c0 4-3 7-7 8-4-1-7-4-7-8V6l7-3Z" stroke="currentColor" stroke-width="1.7"/></svg>
+        Note déterministe A–F
+      </span>
+      <span class="pill ok" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M20 7 9 18l-5-5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Anti-bullshit : l'IA ne décide jamais de la note
+      </span>
+      <span class="pill" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M8 3H5a2 2 0 0 0-2 2v3m0 8v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3m0-8V5a2 2 0 0 0-2-2h-3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        Open-source · rubrique publique &amp; auditable
+      </span>
+    </div>
+  </header>
+
+  <!-- ============ FORM ============ -->
+  <section class="card" aria-labelledby="form-title">
+    <h2 id="form-title"><span class="num">1</span> Framework &amp; preuves</h2>
+
+    <div class="row" style="margin-bottom:18px">
+      <div class="field" style="flex:0 1 260px">
+        <label class="lbl" for="fw">Référentiel de certification</label>
+        <select id="fw" aria-label="Référentiel de certification">
+          <option>Chargement…</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="lbl" for="company">Entreprise évaluée <span style="color:var(--muted-2);font-weight:400">(optionnel)</span></label>
+        <input id="company" type="text" placeholder="ex. Entreprise B" value="Entreprise B" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="example-bar">
+      <button type="button" class="btn-ghost real" id="ex-real">✓ Exemple réel</button>
+      <button type="button" class="btn-ghost bs" id="ex-bs">✕ Exemple bullshit</button>
+      <span class="hint">pré-remplit les preuves pour la démo</span>
+    </div>
+
+    <label class="lbl" for="evidence">Preuves&nbsp;— JSON&nbsp;: <code style="font-family:var(--mono);color:var(--muted)">{"A.5.1":"…", "A.5.8":"…"}</code></label>
+    <textarea id="evidence" spellcheck="false" aria-label="Preuves au format JSON"></textarea>
+
+    <div class="actions">
+      <button type="button" class="btn-primary" id="run">Évaluer la substance</button>
+      <span class="note">Chaque domaine du référentiel est noté&nbsp;; la lettre A–F est calculée
+        <strong>de façon déterministe</strong> à partir de ces scores.</span>
+    </div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <div id="out" aria-live="polite"></div>
+
+  <footer>
+    <span>certproof — vérification de substance, open-source.</span>
+    <span id="engine-line" style="margin-left:auto"></span>
+  </footer>
+</div>
 
 <script>
-async function score(){
-  const fw=document.getElementById('fw').value;
-  let ev; try{ ev=JSON.parse(document.getElementById('evidence').value); }
-  catch(e){ document.getElementById('out').innerHTML='<p class="bad">JSON invalide : '+e+'</p>'; return; }
-  const body={company:"Test B", framework:fw, evidence:ev};
-  const r=await fetch('/api/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const d=await r.json();
-  if(d.error){ document.getElementById('out').innerHTML='<p class="bad">'+d.error+'</p>'; return; }
-  const g=d.grade;
-  const cls=(g==='A'||g==='B'||g==='C')?'ok':'bad';
-  let html=`<div class="grade ${cls}">${g}</div><p>Score pondéré <b>${d.weighted_score}</b> — moteur : <b>${d.assessor_used}</b> ${d.model?('('+d.model+')'):''}</p>`;
-  html+='<h2>Problèmes identifiés</h2><pre>'+d.findings_summary.map(x=>'• '+x).join('\n')+'</pre>';
-  document.getElementById('out').innerHTML=html;
+"use strict";
+const $ = (id) => document.getElementById(id);
+
+// ---- Démo : payloads embarqués (fichier autonome, zéro dépendance) ----
+const EXAMPLES = {
+  real: {
+    framework: "ISO27001",
+    company: "Acme Corp (preuves réelles)",
+    evidence: {
+      "A.5.1": "La politique de sécurité de l'information est approuvée par la direction le 2025-01-10 et révisée annuellement. Le RSSI en est responsable.",
+      "A.5.2": "Rôles et responsabilités définis : RSSI, DPO, délégué à la protection des données. Matrice RACI en annexe.",
+      "A.5.7": "Programme de sensibilisation obligatoire pour tout nouvel employé, formation annuelle tracée par les RH.",
+      "A.5.8": "Registre des risques maintenu, méthode ISO 31000, traitement des risques validé par le comité de sécurité en 2025-02.",
+      "A.5.15": "Accès au moindre privilège, MFA obligatoire via Okta, revue d'accès trimestrielle par les managers.",
+      "A.5.23": "Sauvegardes quotidiennes chiffrées, restauration testée chaque trimestre, RPO 4h.",
+      "A.5.24": "Chiffrement AES-256 au repos, TLS 1.3 en transit, gestion des clés via HSM.",
+      "A.5.28": "Procédure de gestion des incidents, détection via SIEM, réponse sous 1h, post-mortem obligatoire.",
+      "A.5.33": "Conformité RGPD, DPD nommé, registre des traitements à jour, DPA signés.",
+      "A.5.35": "Audit interne annuel, revue de direction semestrielle, comité sécurité mensuel."
+    }
+  },
+  bs: {
+    framework: "ISO27001",
+    company: "FlyByNight SaaS (cert générée par IA, zéro preuve)",
+    evidence: {
+      "A.5.1": "We are ISO 27001 certified and take security very seriously.",
+      "A.5.8": "We have a risk management process."
+    }
+  }
+};
+
+// ---- Sélecteur framework peuplé dynamiquement depuis /api/health ----
+async function loadFrameworks(){
+  const sel = $("fw");
+  try{
+    const r = await fetch("/api/health");
+    const h = await r.json();
+    const list = Array.isArray(h.frameworks) && h.frameworks.length ? h.frameworks : ["ISO27001"];
+    sel.innerHTML = list.map(f => `<option value="${f}">${f}</option>`).join("");
+    if (h.assessor){
+      $("engine-line").textContent = `moteur : ${h.assessor}${h.model ? " · modèle " + h.model : " · modèle —"}`;
+    }
+  }catch(e){
+    sel.innerHTML = ["ISO27001","SOC2","HDS"].map(f => `<option value="${f}">${f}</option>`).join("");
+  }
 }
+
+function loadExample(kind){
+  const ex = EXAMPLES[kind];
+  const sel = $("fw");
+  if ([...sel.options].some(o => o.value === ex.framework)) sel.value = ex.framework;
+  $("company").value = ex.company;
+  $("evidence").value = JSON.stringify(ex.evidence, null, 2);
+  $("out").innerHTML = "";
+}
+
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function gradeClass(g){
+  if (g === "A" || g === "B") return "g-green";
+  if (g === "C") return "g-orange";
+  return "g-red"; // D, E, F
+}
+
+// Classe une finding : ABSENT (preuve manquante) vs signal/maturité manquant
+function findingSeverity(text){
+  const t = text.toLowerCase();
+  if (t.includes("aucune preuve") || t.includes("preuve insuffisante")) return "absent";
+  return "warn";
+}
+
+function render(d){
+  const gc = gradeClass(d.grade);
+  const pct = Math.max(0, Math.min(100, d.weighted_score));
+  const model = d.model ? esc(d.model) : "—";
+
+  let html = `<section class="card result" aria-label="Résultat de l'évaluation">
+    <h2><span class="num">2</span> Verdict</h2>
+    <div class="verdict">
+      <div class="grade ${gc}" role="img" aria-label="Note ${esc(d.grade)}">${esc(d.grade)}</div>
+      <div class="verdict-meta">
+        <div class="company">${esc(d.company || "Entreprise évaluée")}</div>
+        <div class="fw">${esc(d.framework_label || d.framework)}</div>
+        <div class="badges">
+          <span class="badge score">Score pondéré <strong style="margin-left:4px">${esc(d.weighted_score)}</strong><span class="k">/100</span></span>
+          <span class="badge"><span class="k">moteur</span> ${esc(d.assessor_used || d.assessor || "heuristic")}</span>
+          <span class="badge"><span class="k">modèle</span> ${model}</span>
+        </div>
+        <div class="scoremeter" aria-hidden="true"><i style="width:${pct}%"></i></div>
+      </div>
+    </div>`;
+
+  // ---- Problèmes groupés par domaine (depuis d.domains) ----
+  const domains = Array.isArray(d.domains) ? d.domains.slice() : [];
+  // ordre : absents d'abord, puis par poids décroissant
+  domains.sort((a,b) => (a.score===0?-1:0)-(b.score===0?-1:0) || b.weight-a.weight);
+
+  const nAbsent = domains.filter(x => x.score === 0).length;
+  const nOk = domains.filter(x => (x.findings||[]).length === 0 && x.score > 0).length;
+
+  html += `<h2 style="margin-top:26px"><span class="num">3</span> Analyse par domaine
+      <span style="margin-left:auto;font-size:.72rem;color:var(--muted-2);text-transform:none;letter-spacing:0">
+        ${nAbsent} absent(s) · ${nOk} sans problème</span></h2>
+    <div class="domains">`;
+
+  for (const dom of domains){
+    const absent = dom.score === 0;
+    const findings = dom.findings || [];
+    const clean = !absent && findings.length === 0;
+    const domCls = absent ? "is-absent" : (clean ? "is-ok" : "");
+
+    let statusTag;
+    if (absent) statusTag = `<span class="tag absent">Absent</span>`;
+    else if (clean) statusTag = `<span class="tag ok">OK</span>`;
+    else statusTag = `<span class="tag warn">${findings.length} signal(aux)</span>`;
+
+    html += `<div class="dom ${domCls}">
+      <div class="dom-head">
+        <span class="dom-code">${esc(dom.id)}</span>
+        <span class="dom-name" title="${esc(dom.name)}">${esc(dom.name)}</span>
+        <span class="dom-tags">
+          ${dom.critical ? `<span class="tag crit">Critique</span>` : ``}
+          ${statusTag}
+          <span class="dom-score">${esc(dom.score)}/100</span>
+        </span>
+      </div>`;
+
+    if (absent || findings.length){
+      html += `<div class="dom-body">`;
+      if (absent){
+        // Domaine sans aucune preuve : une seule ligne, mise en avant (règle NO EVIDENCE = FAIL).
+        html += `<div class="finding absent"><span class="sev"></span><span>Aucune preuve fournie pour ce domaine — <strong>NO EVIDENCE = FAIL</strong>.</span></div>`;
+      } else {
+        for (const f of findings){
+          const sev = findingSeverity(f);
+          html += `<div class="finding ${sev}"><span class="sev"></span><span>${esc(f)}</span></div>`;
+        }
+      }
+      html += `</div>`;
+    }
+    html += `</div>`;
+  }
+  html += `</div>`;
+
+  if (d.neutrality_note){
+    html += `<p class="neutral">${esc(d.neutrality_note)}</p>`;
+  }
+  html += `</section>`;
+  $("out").innerHTML = html;
+  $("out").scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+async function run(){
+  const btn = $("run");
+  const out = $("out");
+  let ev;
+  try{
+    ev = JSON.parse($("evidence").value || "{}");
+  }catch(e){
+    out.innerHTML = `<div class="msg" role="alert">JSON invalide&nbsp;: ${esc(e.message)}</div>`;
+    return;
+  }
+  if (typeof ev !== "object" || Array.isArray(ev)){
+    out.innerHTML = `<div class="msg" role="alert">Les preuves doivent être un objet JSON <code>{"code":"texte"}</code>.</div>`;
+    return;
+  }
+  const body = { company: $("company").value.trim() || "Entreprise évaluée", framework: $("fw").value, evidence: ev };
+  btn.disabled = true;
+  out.innerHTML = `<div class="card"><div class="loading"><span class="spin"></span> Évaluation de la substance en cours…</div></div>`;
+  try{
+    const r = await fetch("/api/score", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body) });
+    const d = await r.json();
+    if (d.error){ out.innerHTML = `<div class="msg" role="alert">${esc(d.error)}</div>`; return; }
+    render(d);
+  }catch(e){
+    out.innerHTML = `<div class="msg" role="alert">Impossible de contacter le serveur&nbsp;: ${esc(e.message)}</div>`;
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+// ---- Wiring ----
+$("ex-real").addEventListener("click", () => loadExample("real"));
+$("ex-bs").addEventListener("click", () => loadExample("bs"));
+$("run").addEventListener("click", run);
+$("evidence").addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === "Enter") run();
+});
+
+loadFrameworks().then(() => loadExample("real"));
 </script>
-</body></html>
+</body>
+</html>
