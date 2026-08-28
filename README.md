@@ -2,82 +2,73 @@
 
 **Open, transparent verification of third-party security/compliance certifications.**
 
-The problem: AI-driven compliance tools can "generate" a certificate and a
-verdict with no real audit trail. Customers then trust a logo, not evidence.
-certproof flips the model — it **never trusts the issuer and never lets an AI
-decide validity.**
+Two independent layers, both designed to defeat "AI-generated cert" bullshit:
 
-## What it does
+## 1. Chain verification (`verifier.py`)
+Resolves the accreditation chain (certificate → certification body →
+accreditation body → IAF/ISO) against community registries. Catches fake
+issuers. See original README section.
 
-Given a *claim* (a JSON describing a certificate: framework, certification
-body, accreditation body, dates), certproof resolves the full accreditation
-chain against community-maintained, auditable registries:
+## 2. Substance verification (`controls/engine.py`)  ← the real differentiator
+A company A wants to know if company B's certification is *real* — i.e. whether
+B actually operates the controls the label implies: risk analysis, policies,
+procedures, evidence, KPIs. The engine scores B's **evidence** against a
+PUBLIC, auditable rubric and produces:
 
-```
-certificate → certification body (CB) → accreditation body (AB) → IAF/ISO
-```
+- a **letter grade A–F** (deterministic), and
+- a **list of concrete problems** per control domain.
 
-A claim is `VERIFIED` only when:
-1. the framework is known,
-2. the certification body is in the public registry,
-3. that CB is accredited *for that framework*,
-4. its accreditation body is authorized for it,
-5. the certificate is not expired,
-6. the issuer is not a known-fake body.
+### Anti-bullshit design (the whole point)
+- **The AI never outputs the grade.** It only assesses each control domain
+  against the published rubric and returns a 0–100 score + findings. The letter
+  grade is computed **deterministically** from those scores. Swapping the
+  assessor cannot change the basis of a grade.
+- **No evidence = fail.** Any control domain with no submitted evidence scores
+  0. A missing *critical* domain caps the grade at E.
+- **Public rubric.** `controls/rubric.json` is the scoring contract — anyone can
+  audit exactly WHY a company got a C. Community-maintainable via PR.
+- **Neutral by construction.** ouwba — the author of this tool — is scored by
+  the exact same rubric, with no special case. See `controls/tests/ouwba_real.json`
+  in the self-check: it gets a B only because the evidence earns it, and would
+  get an F if it submitted nothing.
 
-Any break in the chain → `UNVERIFIED`, `EXPIRED`, or `FAKE`.
+### Two assessors, same contract
+- `heuristic_assess` — offline baseline (signal detection). Runs with zero
+  dependencies; fully transparent and explainable.
+- `llm_assess` — **drop-in production path**: deeper judgment via an LLM,
+  identical contract (`{score, findings}` per domain, never the grade). Stubbed
+  so the repo stays runnable + testable offline. Wiring a real client is ~10
+  lines (prompt included in the docstring).
 
-## Why it's trustworthy
-
-- **Deterministic.** Same input → same output, always. Every verdict carries a
-  `proof_sha256_16` hash you can recompute.
-- **No AI in the verdict.** Extractions (e.g. from a PDF) only *propose* fields;
-  the verifier decides. Swapping the extractor can never change a verdict's
-  basis.
-- **Neutral by design.** ouwba is just another fixture in the test suite. The
-  engine has no special case for any vendor — including the one that authored
-  the tool. ouwba is `VERIFIED` **only** with a real accredited chain, and
-  `FAKE` if it lies about its issuer, exactly like everyone else.
-
-## Usage
-
+### Usage
 ```bash
-# verify a single claim (JSON file) or a batch (JSON array)
-python3 verifier.py verify tests/fixtures.json
+# Score a company's evidence submission against a framework
+python3 controls/engine.py assess controls/tests/acme_real.json
 
-# optional: extract a claim from certificate text (regex, no LLM)
-python3 extract_claim.py cert.txt "ACME Corp"
-
-# run the self-check (proves determinism + neutrality)
-python3 tests/test_verifier.py
+# Self-check: real dossiers pass, AI-bullshit fails, ouwba neutral
+python3 controls/tests/test_engine.py
 ```
 
-Claim schema:
+Evidence file schema:
 ```json
 {
-  "company": "ACME Corp",
+  "company": "B",
   "framework": "ISO27001",
-  "certification_body": "SGS",
-  "accreditation_body": "COFRAC",
-  "issue_date": "2024-01-15",
-  "expiry_date": "2027-01-14"
+  "evidence": {
+    "A.5.1": "<policy text>",
+    "A.5.8": "<risk register text>",
+    "...":   "<domain evidence text>"
+  }
 }
 ```
+Domains and weights live in `controls/rubric.json` (ISO 27001, SOC 2, HDS
+covered; add frameworks by editing the rubric — no code change needed).
 
-## Registries (community-maintained)
-
-`registries/` holds JSON that anyone can extend via pull request:
-- `frameworks.json` — recognized frameworks
-- `accreditation_bodies.json` — national accreditors (COFRAC, UKAS, DAkkS…)
-- `certification_bodies.json` — known CBs and their accreditation
-- `known_fakes.json` — issuers that sell fake/instant certificates
-- `hds_hosts.json` — authoritative HDS host list (contribute from ans.gouv.fr)
-
-**Important:** the default registries are illustrative. The authority of a
-verdict comes from *your* registries. For production, pin to vetted sources
-(official accreditation body lists, ANS HDS register). The tool stays neutral:
-it verifies against whatever registries you trust.
+## Why it lets you out-compete lazy competitors
+Competitors that "AI-generate" a verdict give you a logo and a score with no
+audit trail. certproof gives a **reproducible, rubric-backed grade + the
+specific gaps found**. A company scoring F is demonstrably not ISO 27001 in
+substance, regardless of the certificate on their wall.
 
 ## License
-
-MIT — see LICENSE.
+MIT.
