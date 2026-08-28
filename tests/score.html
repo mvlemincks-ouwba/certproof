@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>certproof — test de substance</title>
+<style>
+  body{font:14px/1.5 system-ui,Arial;max-width:760px;margin:2rem auto;padding:0 1rem;color:#111}
+  h1{font-size:1.4rem}h2{font-size:1rem;margin-top:1.5rem}
+  textarea{width:100%;height:240px;font:12px/1.4 ui-monospace,Menlo,monospace}
+  button{margin-top:.6rem;padding:.5rem 1rem;font-size:1rem;cursor:pointer}
+  .grade{font-size:3rem;font-weight:700;margin:.3rem 0}
+  pre{background:#0d1117;color:#e6edf3;padding:1rem;overflow:auto;border-radius:8px}
+  .ok{color:#1a7f37}.bad{color:#cf222e}
+  select,input{font:inherit;padding:.3rem}
+</style></head>
+<body>
+<h1>certproof — vérification de substance d'une certification</h1>
+<p>Colle un JSON de preuves (entreprise B). Le moteur note A–F + liste les problèmes.
+   L'IA/LLM n'émet jamais la note : elle évalue domaine par domaine, la lettre est calculée.</p>
+
+<label>Framework :
+  <select id="fw"><option>ISO27001</option><option>SOC2</option><option>HDS</option></select>
+</label>
+<h2>Preuves (JSON : {"A.5.1":"...", "A.5.8":"...", ...})</h2>
+<textarea id="evidence">{
+  "A.5.1": "Politique approuvée par la direction 2025-01-10, révisée annuellement, RSSI responsable.",
+  "A.5.8": "Registre des risques ISO 31000, traitement validé par le comité en 2025-02.",
+  "A.5.15": "MFA obligatoire, RBAC, revue d'accès trimestrielle."
+}</textarea>
+<button onclick="score()">Évaluer</button>
+
+<div id="out"></div>
+
+<script>
+async function score(){
+  const fw=document.getElementById('fw').value;
+  let ev; try{ ev=JSON.parse(document.getElementById('evidence').value); }
+  catch(e){ document.getElementById('out').innerHTML='<p class="bad">JSON invalide : '+e+'</p>'; return; }
+  const body={company:"Test B", framework:fw, evidence:ev};
+  const r=await fetch('/api/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json();
+  if(d.error){ document.getElementById('out').innerHTML='<p class="bad">'+d.error+'</p>'; return; }
+  const g=d.grade;
+  const cls=(g==='A'||g==='B'||g==='C')?'ok':'bad';
+  let html=`<div class="grade ${cls}">${g}</div><p>Score pondéré <b>${d.weighted_score}</b> — moteur : <b>${d.assessor_used}</b> ${d.model?('('+d.model+')'):''}</p>`;
+  html+='<h2>Problèmes identifiés</h2><pre>'+d.findings_summary.map(x=>'• '+x).join('\n')+'</pre>';
+  document.getElementById('out').innerHTML=html;
+}
+</script>
+</body></html>
