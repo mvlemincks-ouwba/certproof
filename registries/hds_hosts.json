@@ -1,0 +1,4 @@
+{
+  "_note": "Populate from the official ANS public HDS host list (ans.gouv.fr). Left empty on purpose: any HDS claim is UNVERIFIED until the community contributes the authoritative list. This avoids hard-coding possibly-wrong hosts.",
+  "examples": {}
+}

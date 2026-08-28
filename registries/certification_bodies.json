@@ -1,0 +1,8 @@
+{
+  "BSI":           {"name": "BSI Group", "accredited_by": "UKAS", "frameworks": ["ISO27001", "ISO27701", "PCI_DSS"]},
+  "SGS":           {"name": "SGS", "accredited_by": "COFRAC", "frameworks": ["ISO27001", "ISO27017", "ISO27018", "ISO27701"]},
+  "BureauVeritas": {"name": "Bureau Veritas", "accredited_by": "COFRAC", "frameworks": ["ISO27001", "ISO27018"]},
+  "TUV":           {"name": "TÜV", "accredited_by": "DAkkS", "frameworks": ["ISO27001", "ISO27701"]},
+  "LSTI":          {"name": "LSTI", "accredited_by": "COFRAC", "frameworks": ["ISO27001", "HDS", "SOC2"]},
+  "AFNOR":         {"name": "AFNOR Certification", "accredited_by": "COFRAC", "frameworks": ["ISO27001", "ISO27701"]}
+}

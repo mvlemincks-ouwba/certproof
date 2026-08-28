@@ -1,0 +1,9 @@
+{
+  "ISO27001": {"name": "ISO/IEC 27001", "type": "ISMS", "body": "IAF/ISO"},
+  "ISO27017": {"name": "ISO/IEC 27017", "type": "cloud", "body": "IAF/ISO"},
+  "ISO27018": {"name": "ISO/IEC 27018", "type": "PII-cloud", "body": "IAF/ISO"},
+  "ISO27701": {"name": "ISO/IEC 27701", "type": "privacy", "body": "IAF/ISO"},
+  "SOC2":     {"name": "SOC 2", "type": "attestation", "body": "AICPA"},
+  "HDS":      {"name": "Hébergeur de Données de Santé", "type": "health", "body": "ANS"},
+  "PCI_DSS":  {"name": "PCI DSS", "type": "payment", "body": "PCI SSC"}
+}

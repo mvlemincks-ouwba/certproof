@@ -1,0 +1,50 @@
+[
+  {
+    "company": "Client ACME Corp",
+    "framework": "ISO27001",
+    "certification_body": "SGS",
+    "accreditation_body": "COFRAC",
+    "issue_date": "2024-01-15",
+    "expiry_date": "2027-01-14"
+  },
+  {
+    "company": "ouwba (self, honest)",
+    "framework": "ISO27001",
+    "certification_body": "LSTI",
+    "accreditation_body": "COFRAC",
+    "issue_date": "2025-03-01",
+    "expiry_date": "2028-02-28"
+  },
+  {
+    "company": "ouwba (self, lying about issuer)",
+    "framework": "ISO27001",
+    "certification_body": "Global Trust Certifications Ltd",
+    "accreditation_body": "",
+    "issue_date": "2025-01-01",
+    "expiry_date": "2099-01-01"
+  },
+  {
+    "company": "Fly-by-night SaaS (AI-generated cert)",
+    "framework": "SOC2",
+    "certification_body": "Global Trust Certifications Ltd",
+    "accreditation_body": "",
+    "issue_date": "2026-01-01",
+    "expiry_date": "2027-01-01"
+  },
+  {
+    "company": "Expired-but-real",
+    "framework": "ISO27001",
+    "certification_body": "BSI",
+    "accreditation_body": "UKAS",
+    "issue_date": "2020-01-01",
+    "expiry_date": "2023-01-01"
+  },
+  {
+    "company": "CB not accredited for framework",
+    "framework": "HDS",
+    "certification_body": "SGS",
+    "accreditation_body": "COFRAC",
+    "issue_date": "2025-01-01",
+    "expiry_date": "2028-01-01"
+  }
+]

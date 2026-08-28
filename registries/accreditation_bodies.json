@@ -1,0 +1,8 @@
+{
+  "COFRAC": {"name": "Comité Français d'Accréditation", "country": "FR", "region": "EU", "authorized_frameworks": ["ISO27001", "ISO27017", "ISO27018", "ISO27701", "PCI_DSS", "SOC2"]},
+  "UKAS":   {"name": "United Kingdom Accreditation Service", "country": "UK", "region": "UK", "authorized_frameworks": ["ISO27001", "ISO27017", "ISO27018", "ISO27701", "PCI_DSS"]},
+  "DAkkS":  {"name": "Deutsche Akkreditierungsstelle", "country": "DE", "region": "EU", "authorized_frameworks": ["ISO27001", "ISO27017", "ISO27018", "ISO27701", "PCI_DSS"]},
+  "ANAB":   {"name": "ANSI National Accreditation Board", "country": "US", "region": "US", "authorized_frameworks": ["ISO27001", "ISO27017", "ISO27018", "ISO27701", "PCI_DSS", "SOC2"]},
+  "JIPDEC": {"name": "JIPDEC (ISMS Accreditation)", "country": "JP", "region": "APAC", "authorized_frameworks": ["ISO27001"]},
+  "ANS":    {"name": "Agence du Numérique en Santé", "country": "FR", "region": "EU", "authorized_frameworks": ["HDS"]}
+}
