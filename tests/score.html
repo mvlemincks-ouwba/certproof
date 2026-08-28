@@ -291,12 +291,12 @@ async function loadFrameworks(){
     const r = await fetch("/api/health");
     const h = await r.json();
     const list = Array.isArray(h.frameworks) && h.frameworks.length ? h.frameworks : ["ISO27001"];
-    sel.innerHTML = list.map(f => `<option value="${f}">${f}</option>`).join("");
+    sel.innerHTML = list.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join("");
     if (h.assessor){
       $("engine-line").textContent = `moteur : ${h.assessor}${h.model ? " · modèle " + h.model : " · modèle —"}`;
     }
   }catch(e){
-    sel.innerHTML = ["ISO27001","SOC2","HDS"].map(f => `<option value="${f}">${f}</option>`).join("");
+    sel.innerHTML = ["ISO27001","SOC2","HDS"].map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join("");
   }
 }
 
