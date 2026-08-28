@@ -1,0 +1,16 @@
+{
+  "company": "Acme Corp (preuves réelles)",
+  "framework": "ISO27001",
+  "evidence": {
+    "A.5.1": "La politique de sécurité de l'information est approuvée par la direction le 2025-01-10 et révisée annuellement. Le RSSI en est responsable.",
+    "A.5.2": "Rôles et responsabilités définis : RSSI, DPO, délégué à la protection des données. Matrice RACI en annexe.",
+    "A.5.7": "Programme de sensibilisation obligatoire pour tout nouvel employé, formation annuelle tracked par RH.",
+    "A.5.8": "Registre des risques maintenu, méthode ISO 31000, traitement des risques validé par le comité de sécurité en 2025-02.",
+    "A.5.15": "Accès au moindre privilège, MFA obligatoire via Okta, revue d'accès trimestrielle par les managers.",
+    "A.5.23": "Sauvegardes quotidiennes chiffrées, restauration testée chaque trimestre, RPO 4h.",
+    "A.5.24": "Chiffrement AES-256 au repos, TLS 1.3 en transit, gestion des clés via HSM.",
+    "A.5.28": "Procédure de gestion des incidents, détection via SIEM, réponse sous 1h, post-mortem obligatoire.",
+    "A.5.33": "Conformité RGPD, DPD nommé, registre des traitements à jour, DPA signés.",
+    "A.5.35": "Audit interne annuel, revue de direction semestrielle, comité sécurité mensuel."
+  }
+}

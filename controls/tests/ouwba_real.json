@@ -1,0 +1,16 @@
+{
+  "company": "ouwba (preuves reelles, meme traitement que les autres)",
+  "framework": "ISO27001",
+  "evidence": {
+    "A.5.1": "Politique de sécurité approuvée par la direction 2025-03-01, révisée annuellement, RSSI responsable.",
+    "A.5.2": "Rôles : RSSI, DPO, CISO. Matrice de responsabilités documentée.",
+    "A.5.7": "Sensibilisation obligatoire, formation trimestrielle, suivi dans LMS.",
+    "A.5.8": "Registre des risques ISO 31000, évaluation semestrielle, plan de traitement validé.",
+    "A.5.15": "MFA obligatoire, RBAC, revue d'accès mensuelle, moindre privilège.",
+    "A.5.23": "Backups quotidiens chiffrés, restauration testée, RPO 2h.",
+    "A.5.24": "AES-256 repos, TLS 1.3 transit, KMS managé.",
+    "A.5.28": "Incident response plan, SIEM, runbooks, post-mortem.",
+    "A.5.33": "RGPD, DPD, registre traitements, DPAs.",
+    "A.5.35": "Audit interne annuel, revue direction semestrielle."
+  }
+}

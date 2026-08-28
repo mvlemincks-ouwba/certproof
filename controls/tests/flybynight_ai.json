@@ -1,0 +1,8 @@
+{
+  "company": "FlyByNight SaaS (cert genere par IA, zero preuve)",
+  "framework": "ISO27001",
+  "evidence": {
+    "A.5.1": "We are ISO 27001 certified and take security very seriously.",
+    "A.5.8": "We have a risk management process."
+  }
+}

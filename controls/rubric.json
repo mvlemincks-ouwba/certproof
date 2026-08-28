@@ -1,0 +1,41 @@
+{
+  "ISO27001": {
+    "label": "ISO/IEC 27001:2022 (Annex A)",
+    "domains": [
+      {"id": "A.5.1",  "name": "Politique de sécurité de l'information", "weight": 10, "critical": true,  "signals": ["politique", "révision", "direction", "approb"]},
+      {"id": "A.5.2",  "name": "Rôles et responsabilités",               "weight": 8,  "critical": false, "signals": ["rssi", "responsable", "rôles", "délégué"]},
+      {"id": "A.5.7",  "name": "Sensibilisation / formation",            "weight": 6,  "critical": false, "signals": ["sensibilisation", "formation", "awareness"]},
+      {"id": "A.5.8",  "name": "Gestion des risques",                    "weight": 15, "critical": true,  "signals": ["registre", "risque", "méthode", "traitement", "évaluation"]},
+      {"id": "A.5.15", "name": "Contrôle d'accès",                        "weight": 12, "critical": true,  "signals": ["accès", "mfa", "authentification", "moindre privilège", "rbac"]},
+      {"id": "A.5.23", "name": "Sauvegarde",                              "weight": 8,  "critical": false, "signals": ["sauvegarde", "backup", "restauration", "test"]},
+      {"id": "A.5.24", "name": "Chiffrement",                            "weight": 8,  "critical": false, "signals": ["chiffrement", "tls", "aes", "cryptograph"]},
+      {"id": "A.5.28", "name": "Gestion des incidents",                  "weight": 10, "critical": false, "signals": ["incident", "procédure", "détection", "réponse"]},
+      {"id": "A.5.33", "name": "Données personnelles (RGPD)",           "weight": 8,  "critical": false, "signals": ["rgpd", "données personnelles", "privacy", "dpd"]},
+      {"id": "A.5.35", "name": "Audit interne",                          "weight": 5,  "critical": false, "signals": ["audit", "revue", "vérification", "comité"]}
+    ]
+  },
+  "SOC2": {
+    "label": "SOC 2 (Trust Services Criteria)",
+    "domains": [
+      {"id": "CC1", "name": "Environnement de contrôle",       "weight": 14, "critical": true,  "signals": ["code de conduite", "gouvernance", "tonnalité", "direction"]},
+      {"id": "CC2", "name": "Communication et information",      "weight": 10, "critical": false, "signals": ["communication", "politique", "information"]},
+      {"id": "CC3", "name": "Évaluation des risques",           "weight": 16, "critical": true,  "signals": ["risque", "frais généraux", "évaluation", "traitement"]},
+      {"id": "CC4", "name": "Surveillance des contrôles",       "weight": 10, "critical": false, "signals": ["monitoring", "surveillance", "indicateur", "kpi"]},
+      {"id": "CC5", "name": "Activités de contrôle",            "weight": 12, "critical": false, "signals": ["procédure", "contrôle", "segregation", "double"]},
+      {"id": "CC6", "name": "Accès logique",                    "weight": 18, "critical": true,  "signals": ["accès", "mfa", "authentification", "provisioning", "revue"]},
+      {"id": "CC7", "name": "Exploitation des systèmes",        "weight": 12, "critical": false, "signals": ["logs", "surveillance", "anomalie", "réponse"]},
+      {"id": "A",   "name": "Disponibilité",                    "weight": 8,  "critical": false, "signals": ["disponibilité", "uptime", "prai", "reprise"]}
+    ]
+  },
+  "HDS": {
+    "label": "Hébergeur de Données de Santé (référentiel ANS)",
+    "domains": [
+      {"id": "HDS-1", "name": "Hébergement & conservation", "weight": 16, "critical": true,  "signals": ["hébergement", "conservation", "locaux", "datacenter"]},
+      {"id": "HDS-2", "name": "Administration & accès",      "weight": 16, "critical": true,  "signals": ["administration", "accès", "rôle", "habilitation"]},
+      {"id": "HDS-4", "name": "Traçabilité",                 "weight": 14, "critical": true,  "signals": ["journal", "trace", "logs", "horodatage"]},
+      {"id": "HDS-5", "name": "Surveillance",                "weight": 14, "critical": false, "signals": ["surveillance", "détection", "siem", "alerte"]},
+      {"id": "HDS-7", "name": "Sauvegardes",                 "weight": 14, "critical": false, "signals": ["sauvegarde", "restauration", "test", "prai"]},
+      {"id": "HDS-8", "name": "Gestion des incidents",       "weight": 14, "critical": false, "signals": ["incident", "notification", "asip", "procédure"]}
+    ]
+  }
+}
